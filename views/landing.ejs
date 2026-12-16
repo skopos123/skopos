@@ -20,7 +20,7 @@
 
   <section class="scene scene-board <%= skipIntro ? 'is-on' : '' %>" id="scene-board" aria-label="Case files">
     <div class="frame">
-      <img src="/img/board.jpg" alt="A detective’s corkboard of pinned case files connected by string">
+      <img src="/img/board-2.jpg" alt="A detective’s corkboard of pinned case files connected by string">
       <% topics.forEach(t => { const s = spots[t.key]; %>
         <a class="note js-go" href="/t/<%= t.key %>" style="left:<%= s.left %>%;top:<%= s.top %>%;width:<%= s.width %>%;height:<%= s.height %>%">
           <img src="/img/ui/note-<%= t.key %>.png" alt=""><img class="pin" src="/img/ui/pin.png" alt="" style="left:<%= s.pin[0] %>%;top:<%= s.pin[1] %>%;width:<%= s.pin[2] %>%">

@@ -367,7 +367,7 @@ details > summary::-webkit-details-marker { display: none; }
 .avatar-edit label { flex-direction: row; cursor: pointer; }
 
 .auth-page { display: grid; place-items: center; min-height: 100vh; padding: 90px 16px 40px; }
-.auth-bg { position: fixed; inset: 0; background: url('/img/board.jpg') center / cover no-repeat; filter: blur(6px) brightness(.38); transform: scale(1.05); z-index: -1; }
+.auth-bg { position: fixed; inset: 0; background: url('/img/board-2.jpg') center / cover no-repeat; filter: blur(6px) brightness(.38); transform: scale(1.05); z-index: -1; }
 .logo--corner { position: fixed; top: 22px; left: 28px; }
 .auth-card { width: min(440px, 100%); padding: 38px 36px 30px; border-radius: 28px; background: rgba(28,28,28,.86); border: 1.5px solid var(--line); backdrop-filter: blur(8px); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
 .auth-card h1 { font-family: var(--display); font-weight: 800; font-size: 2.6rem; margin: 6px 0 4px; }
@@ -584,3 +584,7 @@ details > summary::-webkit-details-marker { display: none; }
 .phone-spot:hover { animation: none; }
 .phone-spot:hover img, .phone-spot:focus-visible img { animation: ring .5s ease-in-out 2; }
 .phone-spot .spot-tip { bottom: 55%; }
+
+/* room between the Create button and the Instagram icon */
+.create { margin-bottom: 44px; }
+@media (max-width: 760px) { .create { margin-bottom: 0; } }
