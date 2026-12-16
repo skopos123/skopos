@@ -1,0 +1,61 @@
+<%- include('partials/shell-start', { noRight: true }) %>
+<form class="editor" method="post" action="/write" enctype="multipart/form-data" id="editor-form">
+  <input type="hidden" name="id" value="<%= article.id || '' %>">
+  <input type="hidden" name="body_html" id="body-html">
+  <input type="hidden" name="remove_cover" value="0" id="remove-cover">
+
+  <div class="editor-bar">
+    <div class="editor-status">
+      <span class="badge <%= article.status === 'published' ? 'badge--live' : '' %>"><%= article.status === 'published' ? 'Published' : 'Draft' %></span>
+      <span class="muted small js-saved-note"></span>
+    </div>
+    <div class="editor-buttons">
+      <% if (article.status === 'published') { %><a class="btn-ghost btn-sm" href="/a/<%= article.id %>-<%= article.slug %>">View</a><% } %>
+      <button class="btn-ghost btn-sm" name="action" value="save"><%= article.status === 'published' ? 'Save changes' : 'Save draft' %></button>
+      <button class="btn-red btn-sm" name="action" value="publish"><%= article.status === 'published' ? 'Update' : 'Publish' %></button>
+    </div>
+  </div>
+
+  <% if (error) { %><div class="alert"><%= error %></div><% } %>
+
+  <label class="field-inline">
+    <span>Case file</span>
+    <select name="topic">
+      <% topics.forEach(t => { %><option value="<%= t.key %>" <%= article.topic === t.key ? 'selected' : '' %>>Case File <%= t.num %> · <%= t.name %></option><% }) %>
+    </select>
+  </label>
+
+  <div class="cover-drop <%= article.cover ? 'has-image' : '' %>" id="cover-drop">
+    <img id="cover-preview" src="<%= article.cover || '' %>" alt="" <%= article.cover ? '' : 'hidden' %>>
+    <label class="cover-pick">
+      <input type="file" name="cover" accept="image/jpeg,image/png,image/webp,image/gif" id="cover-input">
+      <span class="js-cover-label"><%= article.cover ? 'Change cover image' : '+ Add a cover image' %></span>
+    </label>
+    <button type="button" class="linkish js-remove-cover" <%= article.cover ? '' : 'hidden' %>>Remove</button>
+  </div>
+
+  <textarea class="ed-title" name="title" rows="1" maxlength="200" placeholder="Title" required><%= article.title %></textarea>
+  <textarea class="ed-sub" name="subtitle" rows="1" maxlength="300" placeholder="Add a subtitle…"><%= article.subtitle %></textarea>
+
+  <div class="toolbar" role="toolbar" aria-label="Formatting">
+    <button type="button" data-cmd="bold" title="Bold"><b>B</b></button>
+    <button type="button" data-cmd="italic" title="Italic"><i>I</i></button>
+    <button type="button" data-cmd="underline" title="Underline"><u>U</u></button>
+    <span class="sep"></span>
+    <button type="button" data-block="h2" title="Heading">H2</button>
+    <button type="button" data-block="h3" title="Subheading">H3</button>
+    <button type="button" data-block="blockquote" title="Quote">“ ”</button>
+    <button type="button" data-block="p" title="Normal text">¶</button>
+    <span class="sep"></span>
+    <button type="button" data-cmd="insertUnorderedList" title="Bulleted list">• List</button>
+    <button type="button" data-cmd="insertOrderedList" title="Numbered list">1. List</button>
+    <span class="sep"></span>
+    <button type="button" data-action="link" title="Link">Link</button>
+    <button type="button" data-action="image" title="Image">Image</button>
+    <button type="button" data-cmd="insertHorizontalRule" title="Divider">—</button>
+    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" id="inline-image" hidden>
+  </div>
+
+  <div class="prose ed-body" id="ed-body" contenteditable="true" data-placeholder="Start writing…"><%- article.body_html %></div>
+</form>
+<%- include('partials/shell-end', { noRight: true }) %>

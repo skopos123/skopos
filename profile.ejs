@@ -1,0 +1,14 @@
+<%- include('partials/shell-start') %>
+<header class="profile">
+  <%- include('partials/avatar', { who: profile, size: 96 }) %>
+  <div>
+    <h1><%= profile.display_name || profile.username %></h1>
+    <p class="muted">@<%= profile.username %> · joined <%= profile.joined %></p>
+    <% if (profile.bio) { %><p class="profile-bio"><%= profile.bio %></p><% } %>
+    <p class="profile-stats"><strong><%= stats.posts %></strong> articles <strong><%= stats.likes %></strong> likes received <strong><%= stats.comments %></strong> comments</p>
+    <% if (user && user.id === profile.id) { %><a class="btn-ghost btn-sm" href="/settings">Edit profile</a><% } %>
+  </div>
+</header>
+<% if (!articles.length) { %><div class="empty"><p class="muted">No published articles yet.</p></div><% } %>
+<div class="rows"><% articles.forEach(a => { %><%- include('partials/row', { a }) %><% }) %></div>
+<%- include('partials/shell-end') %>

@@ -1,0 +1,30 @@
+<%- include('partials/head', { bodyClass: 'auth-body' }) %>
+<div class="signin">
+  <a href="/" class="logo"><img class="logo-img" src="/img/ui/logo.png" alt="SKOPOS"></a>
+  <main class="signin-card">
+    <img src="/img/ui/chair.png" alt="">
+    <h1><%= mode === 'signup' ? 'Join' : 'Sign in to' %> <img class="logo-inline" src="/img/ui/logo.png" alt="SKOPOS"></h1>
+    <% if (error) { %><div class="alert"><%= error %></div><% } %>
+    <form method="post" action="/<%= mode %>" class="form">
+      <input type="hidden" name="next" value="<%= next %>">
+      <% if (mode === 'signup') { %>
+        <input name="username" value="<%= values.username || '' %>" required minlength="3" maxlength="24" pattern="[A-Za-z0-9._]{3,24}" autocomplete="username" placeholder="Username" aria-label="Username" autofocus>
+        <input type="email" name="email" value="<%= values.email || '' %>" required autocomplete="email" placeholder="Email" aria-label="Email">
+        <input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Password (at least 8 characters)" aria-label="Password">
+        <button class="btn-red">Create account</button>
+      <% } else { %>
+        <input name="identifier" value="<%= values.identifier || '' %>" required autocomplete="username" placeholder="Email or username" aria-label="Email or username" autofocus>
+        <input type="password" name="password" required autocomplete="current-password" placeholder="Password" aria-label="Password">
+        <button class="btn-red">Continue</button>
+      <% } %>
+    </form>
+    <% if (mode === 'signup') { %>
+      <p class="foot">Already have an account? <a class="red-link" href="/login?next=<%= encodeURIComponent(next) %>">Sign in</a></p>
+    <% } else { %>
+      <p class="foot">First time here? <a class="red-link" href="/signup?next=<%= encodeURIComponent(next) %>">Create an account</a></p>
+    <% } %>
+    <a class="insta-c" href="<%= instagramUrl %>" target="_blank" rel="noopener" aria-label="Skopos on Instagram"><%- include('partials/icon', { name: 'instagram' }) %></a>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<%- include('partials/shell-start') %>
+<header class="page-head">
+  <span class="kicker">Account</span>
+  <h1>Settings</h1>
+</header>
+<% if (saved) { %><div class="notice">Saved.</div><% } %>
+<% if (error) { %><div class="alert"><%= error %></div><% } %>
+<form class="form form--wide" method="post" action="/settings" enctype="multipart/form-data">
+  <div class="avatar-edit">
+    <%- include('partials/avatar', { who: user, size: 80 }) %>
+    <label class="btn-ghost btn-sm">Change photo<input type="file" name="avatar" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
+  </div>
+  <label>Display name<input name="display_name" value="<%= user.display_name %>" maxlength="50"></label>
+  <label>Bio<textarea name="bio" rows="4" maxlength="400" placeholder="A line or two about what you write."><%= user.bio %></textarea></label>
+  <fieldset>
+    <legend>Change password <span class="muted small">(optional)</span></legend>
+    <label>Current password<input type="password" name="current_password" autocomplete="current-password"></label>
+    <label>New password<input type="password" name="new_password" minlength="8" autocomplete="new-password"></label>
+  </fieldset>
+  <button class="btn-red">Save settings</button>
+</form>
+<%- include('partials/shell-end') %>

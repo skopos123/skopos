@@ -1,0 +1,9 @@
+<%- include('partials/shell-start') %>
+<header class="page-head">
+  <span class="kicker">Your library</span>
+  <h1>Saved for later</h1>
+  <p class="muted">Articles you’ve added to favourites, across every case file.</p>
+</header>
+<% if (!articles.length) { %><div class="empty"><p class="empty-title">Your shelves are empty.</p><p class="muted">Tap “Add to favourites” or the bookmark on any article to keep it here.</p></div><% } %>
+<div class="rows"><% articles.forEach(a => { %><%- include('partials/row', { a }) %><% }) %></div>
+<%- include('partials/shell-end') %>

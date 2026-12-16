@@ -1,0 +1,14 @@
+<%- include('partials/head', { bodyClass: 'about-body' }) %>
+<div class="about-page">
+  <a href="/" class="logo"><img class="logo-img" src="/img/ui/logo.png" alt="SKOPOS"></a>
+  <div class="about-inner">
+    <img src="/img/ui/typewriter.png" alt="">
+    <h1>ABOUT SKOPOS</h1>
+    <p><em>Skopos</em> is the Greek word for a lookout — the one who watches — and for an aim, the thing you keep your eye on.</p>
+    <p>It is a reading room for people who like to argue carefully. Every piece is filed under one of four case files: economics, politics, history and philosophy. Anyone with an account can publish, comment and take the argument further in the chat rooms.</p>
+    <p>Argue with ideas, not people. Cite what you can. Assume the person across the table has read something you haven’t.</p>
+    <div class="about-links"><a href="/?board">Open the case files</a><a href="<%= user ? '/t/' + topic.key : '/signup' %>"><%= user ? 'Back to reading' : 'Join Skopos' %></a><a href="/chat/lounge">The Lounge</a></div>
+  </div>
+</div>
+</body>
+</html>

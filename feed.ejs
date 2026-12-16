@@ -1,0 +1,29 @@
+<%- include('partials/shell-start') %>
+<form class="composer" action="<%= user ? '/write' : '/login' %>" method="get">
+  <input type="hidden" name="topic" value="<%= topic.key %>">
+  <% if (!user) { %><input type="hidden" name="next" value="/write?topic=<%= topic.key %>"><% } %>
+  <input type="text" name="<%= user ? 'title' : 'x' %>" placeholder="What’s on your mind?" aria-label="Start a new article" autocomplete="off" maxlength="200">
+</form>
+
+<div class="tabs">
+  <a href="?sort=latest" class="<%= sort === 'latest' ? 'is-active' : '' %>">Latest</a>
+  <a href="?sort=top" class="<%= sort === 'top' ? 'is-active' : '' %>">Most liked</a>
+</div>
+
+<% if (!articles.length) { %>
+  <div class="empty">
+    <p class="empty-title">This case file is still empty.</p>
+    <p class="muted">Open it with the first article on <%= topic.name.toLowerCase() %>.</p>
+    <a class="btn-red" href="/write?topic=<%= topic.key %>">Write an article</a>
+  </div>
+<% } %>
+
+<div class="feed">
+  <% articles.forEach(a => { %><%- include('partials/post', { a }) %><% }) %>
+</div>
+
+<div class="pager">
+  <% if (page > 1) { %><a href="?sort=<%= sort %>&page=<%= page - 1 %>">← Newer</a><% } %>
+  <% if (hasMore) { %><a href="?sort=<%= sort %>&page=<%= page + 1 %>">Older →</a><% } %>
+</div>
+<%- include('partials/shell-end') %>

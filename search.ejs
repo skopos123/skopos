@@ -1,0 +1,18 @@
+<%- include('partials/shell-start') %>
+<header class="page-head">
+  <span class="kicker">Search the archive</span>
+  <h1><%= q ? `Results for “${q}”` : 'Everything on Skopos' %></h1>
+</header>
+<form class="search search--big" action="/search" method="get">
+  <%- include('partials/icon', { name: 'search' }) %>
+  <input type="search" name="q" value="<%= q %>" placeholder="Search titles, articles and writers" autofocus>
+  <select name="topic" aria-label="Case file">
+    <option value="">All case files</option>
+    <% topics.forEach(t => { %><option value="<%= t.key %>" <%= filterTopic === t.key ? 'selected' : '' %>><%= t.name %></option><% }) %>
+  </select>
+  <select name="sort" aria-label="Sort"><option value="latest">Latest</option><option value="top" <%= sort === 'top' ? 'selected' : '' %>>Most liked</option></select>
+  <button class="btn-red btn-sm">Search</button>
+</form>
+<% if (!articles.length) { %><div class="empty"><p class="empty-title">Nothing matched.</p><p class="muted">Try a different word, or search all case files.</p></div><% } %>
+<div class="rows"><% articles.forEach(a => { %><%- include('partials/row', { a }) %><% }) %></div>
+<%- include('partials/shell-end') %>

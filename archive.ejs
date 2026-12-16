@@ -1,0 +1,13 @@
+<%- include('partials/shell-start') %>
+<header class="page-head">
+  <span class="kicker">Case File <%= topic.num %></span>
+  <h1><%= topic.name %> — all articles</h1>
+  <p class="muted"><%= topic.blurb %></p>
+</header>
+<div class="tabs">
+  <a href="?sort=latest" class="<%= sort === 'latest' ? 'is-active' : '' %>">Latest</a>
+  <a href="?sort=top" class="<%= sort === 'top' ? 'is-active' : '' %>">Most liked</a>
+</div>
+<% if (!articles.length) { %><div class="empty"><p class="empty-title">No articles here yet.</p><a class="btn-red" href="/write?topic=<%= topic.key %>">Write the first one</a></div><% } %>
+<div class="rows"><% articles.forEach(a => { %><%- include('partials/row', { a }) %><% }) %></div>
+<%- include('partials/shell-end') %>

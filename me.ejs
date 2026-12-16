@@ -1,0 +1,15 @@
+<%- include('partials/shell-start') %>
+<header class="page-head page-head--split">
+  <div>
+    <span class="kicker">Your desk</span>
+    <h1><%= isAdmin ? 'Manage articles' : 'Your articles & drafts' %></h1>
+  </div>
+  <a class="btn-red" href="/write?topic=<%= topic.key %>">New article</a>
+</header>
+<% if (isAdmin) { %>
+  <div class="tabs"><a href="/me" class="<%= all ? '' : 'is-active' %>">Your articles</a><a href="/me?all" class="<%= all ? 'is-active' : '' %>">All articles</a></div>
+  <p class="muted small">As a site editor you can edit, unpublish or delete any article.</p>
+<% } %>
+<% if (!articles.length) { %><div class="empty"><p class="empty-title">You haven’t filed anything yet.</p><p class="muted">Drafts you save and articles you publish will appear here.</p></div><% } %>
+<div class="rows"><% articles.forEach(a => { %><%- include('partials/row', { a, manage: true }) %><% }) %></div>
+<%- include('partials/shell-end') %>

@@ -1,0 +1,39 @@
+<%- include('partials/shell-start', { noRight: true }) %>
+<% const current = rooms.find(r => r.key === room); %>
+<div class="chat" data-room="<%= room %>" data-me="<%= user ? user.username : '' %>">
+  <section class="chat-main">
+    <header class="chat-head">
+      <div>
+        <span class="kicker">Discussion room</span>
+        <h1><%= current.name %></h1>
+        <p class="muted small"><%= current.blurb %></p>
+      </div>
+      <span class="chat-conn js-conn">Connecting…</span>
+    </header>
+    <div class="chat-log" id="chat-log" aria-live="polite"></div>
+    <div class="chat-typing js-typing"></div>
+    <% if (user) { %>
+      <form class="chat-form" id="chat-form" autocomplete="off">
+        <textarea id="chat-input" rows="1" maxlength="1000" placeholder="Message <%= current.name %>…" title="Enter to send · Shift+Enter for a new line · paste an article link to share it"></textarea>
+        <button class="btn-red btn-sm" type="submit">Send</button>
+      </form>
+    <% } else { %>
+      <p class="login-prompt chat-login"><a href="/login?next=/chat/<%= room %>">Log in</a> or <a href="/signup?next=/chat/<%= room %>">join Skopos</a> to take part.</p>
+    <% } %>
+  </section>
+  <aside class="chat-side">
+    <section class="panel">
+      <header class="panel-head"><h3>Rooms</h3></header>
+      <ul class="roomlist">
+        <% rooms.forEach(r => { %><li><a href="/chat/<%= r.key %>" class="<%= r.key === room ? 'is-active' : '' %>"># <%= r.name %></a></li><% }) %>
+      </ul>
+    </section>
+    <section class="panel">
+      <header class="panel-head"><h3>In the room</h3><span class="muted small js-online-count"></span></header>
+      <ul class="online js-online"></ul>
+    </section>
+  </aside>
+</div>
+<script src="/socket.io/socket.io.js" defer></script>
+<script src="/js/chat.js?v=1" defer></script>
+<%- include('partials/shell-end', { noRight: true }) %>
