@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/36440793/README.md)
 # Skopos
 
 A Substack-style publishing and discussion site with four case files: **Economics, Politics, History and Philosophy**.
@@ -56,8 +55,8 @@ Skopos needs a host that keeps a server running all the time and gives it a **di
 2. **Create the app.** Go to railway.com and sign in with GitHub. Click **New Project**, then **Deploy from GitHub repo**, and pick `skopos`. Railway sees that it's a Node.js app and starts building it.
 3. **Give it a disk.** In the project, right-click the service (or use the command palette) and **Add Volume**. Set the mount path to `/data`.
 4. **Set the variables.** Open the service's **Variables** tab and add:
-   - `DATA_DIR` = `/data/db`
-   - `UPLOAD_DIR` = `/data/uploads`
+   - `DATA_DIR` = `/data/db` (already the default in the Dockerfile; set it anyway)
+   - `UPLOAD_DIR` = `/data/uploads` (same)
    - `NODE_ENV` = `production`
    - `SEED_SAMPLE` = `true` (optional: fills the empty site with the sample articles on first start; delete it later)
    - `INSTAGRAM_URL` = your Instagram link
@@ -66,6 +65,8 @@ Skopos needs a host that keeps a server running all the time and gives it a **di
 6. **Your own domain (optional).** Buy one, such as `skopos.in`, from any registrar. In Railway, choose **Settings → Networking → Custom Domain**, then add the record it shows you at your registrar.
 
 **Editing articles:** writers edit their own pieces from the **Edit** button on the article, or from **Create → Your articles & drafts**. Site editors (see `ADMIN_USERNAMES`) get **Create → Manage articles → All articles**, with Edit, Unpublish and Delete on every piece, the sample articles included.
+
+**If the deploy fails:** open the failed deployment and read **Build Logs** and **Deploy Logs**. Check that `package.json` sits at the top of your GitHub repository, not inside a `skopos` folder. If it's inside one, set **Settings → Root Directory** to `/skopos` in Railway.
 
 **Updating the site later:** upload the changed files to the same GitHub repository and Railway redeploys by itself. Your users and articles stay on the disk.
 
