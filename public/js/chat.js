@@ -38,7 +38,7 @@
     const p = m.preview;
     const card = p ? `<a class="msg-card" href="${esc(p.url)}">${p.cover ? `<img src="${esc(p.cover)}" alt="">` : '<span class="ph">§</span>'}<div><span>${esc(p.topic)} · ${esc(p.author)}</span><strong>${esc(p.title)}</strong></div></a>` : '';
     log.insertAdjacentHTML('beforeend', `
-      <div class="msg ${cont ? 'msg--cont' : ''} ${m.user.username === me ? 'msg--me' : ''}">
+      <div class="msg ${cont ? 'msg--cont' : ''} ${m.user.username === me ? 'msg--me' : ''}" data-id="${m.id}">
         ${avatar(m.user)}
         <div class="msg-main">
           <div class="msg-head"><a href="/u/${esc(m.user.username)}">${esc(m.user.name)}</a><time datetime="${d.toISOString()}">${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>
@@ -66,6 +66,7 @@
     typingEl.textContent = '';
     if (stick) toBottom();
   });
+  socket.on('deleted', id => { const el = log.querySelector(`.msg[data-id="${Number(id)}"]`); if (el) el.remove(); });
   socket.on('presence', list => {
     onlineCount.textContent = list.length ? `${list.length} online` : '';
     onlineEl.innerHTML = list.length ? list.map(u => `<li>${avatar(u)}<a href="/u/${esc(u.username)}">${esc(u.name)}</a></li>`).join('')

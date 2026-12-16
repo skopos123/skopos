@@ -24,6 +24,7 @@
         <a href="/write?topic=<%= topic.key %>">New article</a>
         <a href="/chat/<%= topic.key %>">Start a discussion</a>
         <a href="/me"><%= isAdmin ? 'Manage articles' : 'Your articles & drafts' %></a>
+        <% if (isAdmin) { %><a href="/desk">Editor’s desk</a><% } %>
       </div>
     </details>
     <a class="insta" href="<%= instagramUrl %>" target="_blank" rel="noopener" aria-label="Skopos on Instagram"><%- include('icon', { name: 'instagram' }) %></a>

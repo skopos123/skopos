@@ -53,6 +53,7 @@ app.use(require('./src/routes/pages'));
 app.use(require('./src/routes/account'));
 app.use(require('./src/routes/articles'));
 app.use(chat.router);
+app.use(require('./src/routes/desk'));
 
 app.use((req, res) => {
   withShell(req, res);
@@ -69,6 +70,7 @@ app.use((err, req, res, next) => {
   res.status(status).render('message', { title: 'Error · Skopos', heading: 'Something went wrong', text });
 });
 
+app.set('io', io);
 chat.attach(io);
 
 const PORT = process.env.PORT || 3000;

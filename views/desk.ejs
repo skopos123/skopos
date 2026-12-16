@@ -1,0 +1,131 @@
+<%- include('partials/shell-start', { noRight: true }) %>
+<% const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; %>
+<div class="desk">
+  <header class="page-head">
+    <span class="kicker">Only editors can see this page</span>
+    <h1>Editor’s desk</h1>
+  </header>
+
+  <div class="desk-stats">
+    <a href="/desk?tab=members" class="<%= tab === 'members' ? 'is-on' : '' %>"><strong><%= stats.members %></strong><span>Members</span></a>
+    <a href="/desk?tab=articles" class="<%= tab === 'articles' ? 'is-on' : '' %>"><strong><%= stats.published %></strong><span>Published<% if (stats.drafts) { %> · <%= stats.drafts %> drafts<% } %></span></a>
+    <a href="/desk?tab=comments" class="<%= tab === 'comments' ? 'is-on' : '' %>"><strong><%= stats.comments %></strong><span>Comments</span></a>
+    <a href="/desk?tab=chat" class="<%= tab === 'chat' ? 'is-on' : '' %>"><strong><%= stats.messages %></strong><span>Chat messages</span></a>
+    <a href="/desk?tab=images" class="<%= tab === 'images' ? 'is-on' : '' %>"><strong><%= stats.images %></strong><span>Images</span></a>
+    <a href="/desk?tab=backup" class="desk-backup <%= tab === 'backup' ? 'is-on' : '' %>"><strong class="desk-dl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></strong><span>Backup</span></a>
+  </div>
+
+  <% if (done) { %><div class="notice"><%= done %></div><% } %>
+
+  <% if (['members', 'articles', 'comments', 'chat'].includes(tab)) { %>
+    <form class="search desk-search" method="get" action="/desk">
+      <input type="hidden" name="tab" value="<%= tab %>">
+      <% if (tab === 'chat') { %>
+        <select name="room" aria-label="Room" class="desk-room">
+          <option value="">All rooms</option>
+          <% rooms.forEach(r => { %><option value="<%= r.key %>" <%= room === r.key ? 'selected' : '' %>><%= r.name %></option><% }) %>
+        </select>
+      <% } %>
+      <%- include('partials/icon', { name: 'search' }) %>
+      <input type="search" name="q" value="<%= q %>" placeholder="Search <%= tab %>…" aria-label="Search <%= tab %>">
+    </form>
+  <% } %>
+
+  <% if (tab === 'members') { %>
+    <div class="desk-table" role="table">
+      <div class="desk-row desk-head" role="row"><span>Member</span><span>Email</span><span>Joined</span><span>Articles</span><span>Comments</span><span></span></div>
+      <% members.forEach(m => { %>
+        <div class="desk-row" role="row">
+          <span class="desk-who"><%- include('partials/avatar', { who: m, size: 30 }) %><span><a href="/u/<%= m.username %>">@<%= m.username %></a><% if (m.editor) { %> <span class="badge badge--live">Editor</span><% } %><small><%= m.display_name %></small></span></span>
+          <span class="desk-mail"><%= m.email %></span>
+          <span><%= m.joined %></span>
+          <span><%= m.articles %></span>
+          <span><%= m.comments %></span>
+          <span class="desk-act">
+            <% if (!m.editor) { %>
+              <form method="post" action="/desk/members/<%= m.id %>/remove" class="js-confirm" data-confirm="Remove @<%= m.username %>? This deletes their account and everything they posted: <%= m.articles %> articles, <%= m.comments %> comments and <%= m.messages %> chat messages. This can’t be undone."><button class="danger">Remove</button></form>
+            <% } %>
+          </span>
+        </div>
+      <% }) %>
+      <% if (!members.length) { %><p class="muted desk-empty">No members found.</p><% } %>
+    </div>
+  <% } %>
+
+  <% if (tab === 'articles') { %>
+    <div class="desk-table">
+      <div class="desk-row desk-row--art desk-head"><span>Article</span><span>Writer</span><span>Case file</span><span>Status</span><span>Likes · Replies</span><span></span></div>
+      <% articles.forEach(a => { %>
+        <div class="desk-row desk-row--art">
+          <span class="desk-title"><a href="<%= a.status === 'published' ? a.url : '/write/' + a.id %>"><%= a.title %></a><small><%= a.date %></small></span>
+          <span><a href="/u/<%= a.username %>">@<%= a.username %></a></span>
+          <span><%= a.topicName %></span>
+          <span><span class="badge <%= a.status === 'published' ? 'badge--live' : '' %>"><%= a.status === 'published' ? 'Live' : 'Draft' %></span></span>
+          <span><%= a.likes %> · <%= a.comments %></span>
+          <span class="desk-act">
+            <a href="/write/<%= a.id %>">Edit</a>
+            <% if (a.status === 'published') { %>
+              <form method="post" action="/desk/articles/<%= a.id %>/unpublish"><button>Unpublish</button></form>
+            <% } else { %>
+              <form method="post" action="/desk/articles/<%= a.id %>/publish"><button>Publish</button></form>
+            <% } %>
+            <form method="post" action="/desk/articles/<%= a.id %>/delete" class="js-confirm" data-confirm="Delete “<%= a.title %>” and its comments permanently?"><button class="danger">Delete</button></form>
+          </span>
+        </div>
+      <% }) %>
+      <% if (!articles.length) { %><p class="muted desk-empty">No articles found.</p><% } %>
+    </div>
+  <% } %>
+
+  <% if (tab === 'comments') { %>
+    <div class="desk-list">
+      <% comments.forEach(c => { %>
+        <div class="desk-item">
+          <div><span class="desk-meta"><a href="/u/<%= c.username %>">@<%= c.username %></a> on <a href="<%= c.url %>">“<%= c.title %>”</a> · <%= c.when %></span><p><%= c.short %></p></div>
+          <form method="post" action="/desk/comments/<%= c.id %>/delete" class="js-confirm" data-confirm="Delete this comment by @<%= c.username %>?"><button class="danger">Delete</button></form>
+        </div>
+      <% }) %>
+      <% if (!comments.length) { %><p class="muted desk-empty">No comments found.</p><% } %>
+    </div>
+  <% } %>
+
+  <% if (tab === 'chat') { %>
+    <div class="desk-list">
+      <% messages.forEach(m => { %>
+        <div class="desk-item">
+          <div><span class="desk-meta"><a href="/u/<%= m.username %>">@<%= m.username %></a> in <a href="/chat/<%= m.room %>"># <%= m.roomName %></a> · <%= m.when %></span><p><%= m.body %></p></div>
+          <form method="post" action="/desk/chat/<%= m.id %>/delete" class="js-confirm" data-confirm="Delete this message by @<%= m.username %>?"><input type="hidden" name="room" value="<%= room %>"><button class="danger">Delete</button></form>
+        </div>
+      <% }) %>
+      <% if (!messages.length) { %><p class="muted desk-empty">No messages found.</p><% } %>
+    </div>
+  <% } %>
+
+  <% if (tab === 'images') { %>
+    <p class="muted small">Every image members have uploaded: covers, pictures inside articles and profile photos. Deleting one also removes it from wherever it appears.</p>
+    <div class="desk-grid">
+      <% images.forEach(i => { %>
+        <figure class="desk-img">
+          <a href="<%= i.url %>" target="_blank" rel="noopener"><img src="<%= i.url %>" alt="" loading="lazy"></a>
+          <figcaption>
+            <% if (i.uses.length) { %><% i.uses.forEach(u => { %><a href="<%= u.href %>"><%= u.label %></a><% }) %><% } else { %><span class="muted">Not used anywhere</span><% } %>
+            <span class="muted small"><%= fmtSize(i.size) %></span>
+          </figcaption>
+          <form method="post" action="/desk/images/<%= encodeURIComponent(i.name) %>/delete" class="js-confirm" data-confirm="Delete this image? It will disappear from <%= i.uses.length ? i.uses.map(u => u.label).join(', ') : 'the site' %>."><button class="danger">Delete</button></form>
+        </figure>
+      <% }) %>
+    </div>
+    <% if (!images.length) { %><p class="muted desk-empty">No images uploaded yet.</p><% } %>
+  <% } %>
+
+  <% if (tab === 'backup') { %>
+    <div class="desk-backup-card">
+      <h2>Download a backup</h2>
+      <p>One zip file with <strong>everything</strong> on Skopos: the database (members, articles, drafts, comments, likes, bookmarks and chat) and every uploaded image.</p>
+      <p class="muted">Right now: database <%= fmtSize(dbSize) %> · images <%= fmtSize(uploadsSize) %></p>
+      <a class="btn-red" href="/desk/backup.zip">Download backup</a>
+      <p class="muted small">Your Railway plan doesn’t include automatic backups, so download one every week or so and keep it somewhere safe, such as Google Drive. Passwords inside are stored scrambled, but keep the file private all the same: it contains members’ email addresses.</p>
+    </div>
+  <% } %>
+</div>
+<%- include('partials/shell-end', { noRight: true }) %>

@@ -6,6 +6,7 @@
       <a href="/u/<%= user.username %>">Your profile</a>
       <a href="/me">Your articles</a>
       <a href="/library">Library</a>
+      <% if (isAdmin) { %><a href="/desk">Editor’s desk</a><% } %>
       <a href="/settings">Settings</a>
       <form method="post" action="/logout"><button type="submit">Log out</button></form>
     <% } else { %>
