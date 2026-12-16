@@ -59,8 +59,13 @@
   const play = (a, vol) => { if (!soundOn || !unlocked || !a) return; try { a.volume = vol; a.currentTime = 0; const p = a.play(); if (p) p.catch(() => {}); } catch (_) {} };
   const stopFire = () => { try { snd.fire.pause(); } catch (_) {} };
   const startFire = () => { if (soundOn && unlocked && !onBoard) { snd.fire.volume = .35; const p = snd.fire.play(); if (p) p.catch(() => {}); } };
-  const stopRing = () => { clearInterval(ringT); ringT = null; };
-  const startRing = () => { stopRing(); if (!soundOn || !onBoard) return; play(snd.phone, .11); ringT = setInterval(() => play(snd.phone, .11), 25000); };
+  // The phone keeps ringing on the case files page until someone clicks the phone or any other link or button there.
+  let ringSilenced = false;
+  const stopRing = () => { clearInterval(ringT); ringT = null; try { snd.phone.pause(); snd.phone.currentTime = 0; } catch (_) {} };
+  const startRing = () => {
+    if (!soundOn || !unlocked || !onBoard || ringSilenced || !snd.phone) return;
+    try { snd.phone.loop = true; snd.phone.volume = .1; if (snd.phone.paused) { const p = snd.phone.play(); if (p) p.catch(() => {}); } } catch (_) {}
+  };
   // the grandfather clock chimes when you arrive in the study, then every 45 seconds while you stay
   const startClock = () => { clearInterval(clockT); if (onBoard) return; play(snd.clock, .55); clockT = setInterval(() => { if (!onBoard) play(snd.clock, .55); else clearInterval(clockT); }, 45000); };
   const stopClock = () => {
@@ -76,6 +81,7 @@
   paint();
   addEventListener('pointerdown', e => { if (!e.target.closest('#sound')) unlock(!e.target.closest('#enter')); }, true);
   addEventListener('keydown', e => unlock(!(e.target.closest && e.target.closest('#enter'))), true);
+  addEventListener('pointerdown', e => { if (onBoard && e.target.closest('a, button') && !e.target.closest('#sound')) { ringSilenced = true; stopRing(); } }, true);
   soundBtn.addEventListener('click', e => {
     e.stopPropagation();
     if (!unlocked) { unlocked = true; soundOn = true; } else soundOn = !soundOn;
@@ -84,7 +90,7 @@
     if (soundOn) { startFire(); startRing(); startClock(); } else { stopFire(); stopRing(); stopClock(); }
   });
   document.getElementById('clock').addEventListener('click', e => { e.stopPropagation(); if (!onBoard) play(snd.clock, .8); });
-  document.getElementById('phone').addEventListener('click', () => { if (soundOn && unlocked) { play(snd.phone, .19); setTimeout(() => { location.href = '/chat/lounge'; }, 1400); } else location.href = '/chat/lounge'; });
+  document.getElementById('phone').addEventListener('click', () => { ringSilenced = true; stopRing(); location.href = '/chat/lounge'; });
   new MutationObserver(() => { if (board.classList.contains('is-on')) { stopFire(); stopClock(); startRing(); } }).observe(board, { attributes: true, attributeFilter: ['class'] });
 
   // Fade the page out before following a case-file link.
