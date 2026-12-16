@@ -376,7 +376,7 @@ details > summary::-webkit-details-marker { display: none; }
 .auth-card .form a { color: #fff; text-decoration: underline; text-decoration-color: var(--red-hi); text-underline-offset: 3px; }
 
 .profile { display: flex; gap: 26px; align-items: flex-start; margin: 10px 0 30px; padding-bottom: 26px; border-bottom: 1px solid var(--line-soft); }
-.profile h1 { font-family: var(--display); font-weight: 800; font-size: 2.4rem; line-height: 1.1; }
+.profile h1 { font-family: var(--display); font-weight: 800; font-size: 1.92rem; line-height: 1.1; }
 .profile p { margin: 4px 0; }
 .profile-bio { font-family: var(--read); color: var(--ink-2); max-width: 46ch; }
 .profile-stats { font-size: .9rem; color: var(--muted); margin: 10px 0 14px !important; }
@@ -633,3 +633,4 @@ details > summary::-webkit-details-marker { display: none; }
   .desk-act { grid-column: 1 / -1; justify-content: flex-start; }
 }
 .desk-dl svg { width: 30px; height: 30px; display: block; margin: 3px 0 2px; }
+.profile-actions { display: flex; gap: 10px; flex-wrap: wrap; }

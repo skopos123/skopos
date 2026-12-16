@@ -6,7 +6,7 @@
     <p class="muted">@<%= profile.username %> · joined <%= profile.joined %></p>
     <% if (profile.bio) { %><p class="profile-bio"><%= profile.bio %></p><% } %>
     <p class="profile-stats"><strong><%= stats.posts %></strong> articles <strong><%= stats.likes %></strong> likes received <strong><%= stats.comments %></strong> comments</p>
-    <% if (user && user.id === profile.id) { %><a class="btn-ghost btn-sm" href="/settings">Edit profile</a><% } %>
+    <% if (user && user.id === profile.id) { %><div class="profile-actions"><a class="btn-ghost btn-sm" href="/settings">Edit profile</a><% if (isAdmin) { %><a class="btn-red btn-sm" href="/desk">Editor’s desk</a><% } %></div><% } %>
   </div>
 </header>
 <% if (!articles.length) { %><div class="empty"><p class="muted">No published articles yet.</p></div><% } %>
