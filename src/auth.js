@@ -39,7 +39,7 @@ function endSession(req, res) {
 // Site editors: usernames listed in ADMIN_USERNAMES (comma-separated) may edit, unpublish or delete any article and comment.
 function isAdmin(user) {
   if (!user) return false;
-  return (process.env.ADMIN_USERNAMES || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean).includes(user.username.toLowerCase());
+  return (process.env.ADMIN_USERNAMES || process.env.ADMIN_USERNAME || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean).includes(user.username.toLowerCase());
 }
 
 function loadUser(req, res, next) {
