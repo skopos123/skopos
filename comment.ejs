@@ -1,0 +1,16 @@
+<div class="comment" id="c<%= c.id %>">
+  <%- include('avatar', { who: c, size: 32 }) %>
+  <div class="comment-main">
+    <div class="comment-head"><a href="/u/<%= c.username %>"><%= c.display_name || c.username %></a><span class="muted small"><%= c.when %></span></div>
+    <p class="comment-body"><%= c.body %></p>
+    <div class="comment-actions">
+      <% if (user && !isReply) { %><button type="button" class="linkish js-reply" data-id="<%= c.id %>" data-name="<%= c.username %>">Reply</button><% } %>
+      <% if (user && (user.id === c.user_id || user.id === a.author_id || isAdmin)) { %>
+        <form method="post" action="/comments/<%= c.id %>/delete" class="js-confirm" data-confirm="Delete this comment?"><button class="linkish">Delete</button></form>
+      <% } %>
+    </div>
+    <% if (c.replies && c.replies.length) { %>
+      <div class="replies"><% c.replies.forEach(r => { %><%- include('comment', { c: r, isReply: true }) %><% }) %></div>
+    <% } %>
+  </div>
+</div>

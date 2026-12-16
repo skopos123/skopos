@@ -1,0 +1,16 @@
+<details class="usermenu">
+  <summary aria-label="Account"><%- include('avatar', { who: user, size: 40 }) %></summary>
+  <div class="menu menu--right">
+    <% if (user) { %>
+      <div class="menu-head">Signed in as <strong><%= user.username %></strong></div>
+      <a href="/u/<%= user.username %>">Your profile</a>
+      <a href="/me">Your articles</a>
+      <a href="/library">Library</a>
+      <a href="/settings">Settings</a>
+      <form method="post" action="/logout"><button type="submit">Log out</button></form>
+    <% } else { %>
+      <a href="/login">Log in</a>
+      <a href="/signup">Create an account</a>
+    <% } %>
+  </div>
+</details>

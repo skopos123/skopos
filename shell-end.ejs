@@ -1,0 +1,36 @@
+  </main>
+  <% if (!(typeof noRight !== 'undefined' && noRight)) { %>
+  <aside class="rail">
+    <form class="search" action="/search" method="get" role="search">
+      <%- include('icon', { name: 'search' }) %>
+      <input type="search" name="q" placeholder="Search Skopos" aria-label="Search Skopos" value="<%= typeof q !== 'undefined' ? q : '' %>">
+    </form>
+    <% if (typeof railExtra !== 'undefined') { %><%- railExtra %><% } %>
+    <section class="panel">
+      <header class="panel-head"><h3>Up Next</h3><a href="/search">See all</a></header>
+      <% if (!upNext.length) { %><p class="muted small">Nothing published yet. Be the first.</p><% } %>
+      <% upNext.forEach((a, i) => { %>
+        <div class="upnext <%= i ? 'upnext--rule' : '' %>">
+          <div class="upnext-top">
+            <a class="upnext-author" href="/u/<%= a.username %>"><%- include('avatar', { who: a, size: 20 }) %><span><%= a.author_name %></span></a>
+            <button class="mark js-toggle <%= a.bookmarked ? 'is-on' : '' %>" data-url="/a/<%= a.id %>/bookmark" aria-label="Save to library" title="Save to library"><%- include('icon', { name: 'bookmark' }) %></button>
+          </div>
+          <a class="upnext-title" href="<%= a.url %>"><%= a.title %></a>
+          <span class="upnext-topic"><%= a.topicInfo.name %></span>
+        </div>
+      <% }) %>
+    </section>
+    <section class="panel">
+      <header class="panel-head"><h3>Recommended</h3><a href="/t/<%= topic.key %>/articles?sort=top">See all</a></header>
+      <% if (!recommended.length) { %><p class="muted small">Writers in <%= topic.name %> will appear here.</p><% } %>
+      <ol class="reclist">
+        <% recommended.forEach(r => { %>
+          <li><a href="/u/<%= r.username %>"><%= r.display_name || r.username %></a><span class="muted small"><%= r.posts %> <%= r.posts === 1 ? 'piece' : 'pieces' %></span></li>
+        <% }) %>
+      </ol>
+    </section>
+  </aside>
+  <% } %>
+</div>
+</body>
+</html>

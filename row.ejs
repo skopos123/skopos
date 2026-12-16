@@ -1,0 +1,20 @@
+<div class="row">
+  <div class="row-text">
+    <span class="row-kicker"><a href="/t/<%= a.topic %>">Case File <%= a.topicInfo.num %> · <%= a.topicInfo.name %></a><% if (a.status === 'draft') { %> <span class="badge">Draft</span><% } %></span>
+    <a class="row-title" href="<%= a.status === 'draft' ? '/write/' + a.id : a.url %>"><%= a.title %></a>
+    <p class="row-excerpt"><%= a.excerpt %></p>
+    <span class="row-meta"><a href="/u/<%= a.username %>"><%= a.author_name %></a> · <%= a.date %> · <%= a.read_time %> min · ♥ <%= a.like_count %> · <%= a.comment_count %> comments</span>
+    <% if (typeof manage !== 'undefined' && manage) { %>
+      <div class="row-actions">
+        <a href="/write/<%= a.id %>">Edit</a>
+        <% if (a.status === 'published') { %>
+          <form method="post" action="/a/<%= a.id %>/unpublish"><button>Unpublish</button></form>
+        <% } %>
+        <form method="post" action="/a/<%= a.id %>/delete" class="js-confirm" data-confirm="Delete “<%= a.title %>” permanently?"><button class="danger">Delete</button></form>
+      </div>
+    <% } %>
+  </div>
+  <a class="row-thumb <%= a.cover ? '' : 'row-thumb--paper' %>" href="<%= a.status === 'draft' ? '/write/' + a.id : a.url %>" aria-hidden="true" tabindex="-1">
+    <% if (a.cover) { %><img src="<%= a.cover %>" alt="" loading="lazy"><% } else { %><span><%= a.topicInfo.num %></span><% } %>
+  </a>
+</div>

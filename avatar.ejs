@@ -1,0 +1,1 @@
+<% const sz = typeof size !== 'undefined' ? size : 32; %><span class="avatar" style="width:<%= sz %>px;height:<%= sz %>px"><% if (who && who.avatar) { %><img src="<%= who.avatar %>" alt=""><% } else { %><%- include('icon', { name: 'user' }) %><% } %></span>

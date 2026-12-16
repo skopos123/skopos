@@ -1,0 +1,23 @@
+<article class="post">
+  <div class="post-by">
+    <a href="/u/<%= a.username %>" class="post-author"><%- include('avatar', { who: a, size: 34 }) %><span><%= a.username %></span></a>
+    <span class="post-when"><%= a.when %></span>
+  </div>
+  <% if (a.cover) { %>
+    <a class="post-card" href="<%= a.url %>"><img src="<%= a.cover %>" alt="" loading="lazy"></a>
+    <a href="<%= a.url %>" class="post-title"><h2><%= a.title %></h2></a>
+  <% } else { %>
+    <a class="post-card post-card--paper" href="<%= a.url %>">
+      <span class="paper-stamp">Case File <%= a.topicInfo.num %> · <%= a.topicInfo.name %></span>
+      <span class="paper-title"><%= a.title %></span>
+      <span class="paper-by">filed by <%= a.author_name %></span>
+    </a>
+  <% } %>
+  <p class="post-excerpt"><%= a.excerpt %></p>
+  <div class="post-meta">
+    <span><%= a.read_time %> min read</span>
+    <button class="react js-toggle <%= a.liked ? 'is-on' : '' %>" data-url="/a/<%= a.id %>/like" aria-label="Like"><%- include('icon', { name: 'heart' }) %><span class="js-count"><%= a.like_count %></span></button>
+    <a class="react" href="<%= a.url %>#comments" aria-label="Comments"><%- include('icon', { name: 'comment' }) %><span><%= a.comment_count %></span></a>
+    <button class="fav js-toggle <%= a.bookmarked ? 'is-on' : '' %>" data-url="/a/<%= a.id %>/bookmark" data-on="In your library" data-off="Add to favourites"><span class="js-label"><%= a.bookmarked ? 'In your library' : 'Add to favourites' %></span></button>
+  </div>
+</article>

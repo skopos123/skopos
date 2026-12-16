@@ -1,0 +1,34 @@
+<%- include('head') %>
+<% const act = typeof active !== 'undefined' ? active : ''; const wide = typeof noRight !== 'undefined' && noRight; %>
+<div class="shell <%= wide ? 'shell--wide' : '' %>">
+  <aside class="sidebar">
+    <a href="/" class="logo"><img class="logo-img" src="/img/ui/logo.png" alt="SKOPOS"></a>
+    <div class="logo-rule"></div>
+    <a class="casefile" href="/t/<%= topic.key %>">
+      <span class="casefile-chair"><img src="/img/ui/chair.png" alt=""></span>
+      <span class="casefile-text">
+        <span class="casefile-num">Case File: <%= topic.num %></span>
+        <span class="casefile-name"><%= topic.name %></span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="/t/<%= topic.key %>" class="nav-item nav-home <%= act === 'home' ? 'is-active' : '' %>"><span class="ic ic-home" aria-hidden="true"></span><span>Home</span></a>
+      <a href="/chat/<%= topic.key %>" class="nav-item <%= act === 'chat' ? 'is-active' : '' %>"><span class="ic ic-chat" aria-hidden="true"></span><span>Chat</span></a>
+      <a href="/t/<%= topic.key %>/articles" class="nav-item <%= act === 'articles' ? 'is-active' : '' %>"><span class="ic ic-articles" aria-hidden="true"></span><span>Articles</span></a>
+      <a href="/library" class="nav-item <%= act === 'library' ? 'is-active' : '' %>"><span class="ic ic-library" aria-hidden="true"></span><span>Library</span></a>
+      <a href="/?board" class="nav-item"><span class="ic ic-globe" aria-hidden="true"></span><span>Globe</span></a>
+    </nav>
+    <details class="create">
+      <summary class="btn-red">Create <%- include('icon', { name: 'caret' }) %></summary>
+      <div class="menu">
+        <a href="/write?topic=<%= topic.key %>">New article</a>
+        <a href="/chat/<%= topic.key %>">Start a discussion</a>
+        <a href="/me"><%= isAdmin ? 'Manage articles' : 'Your articles & drafts' %></a>
+      </div>
+    </details>
+    <a class="insta" href="<%= instagramUrl %>" target="_blank" rel="noopener" aria-label="Skopos on Instagram"><%- include('icon', { name: 'instagram' }) %></a>
+  </aside>
+
+  <%- include('usermenu') %>
+
+  <main class="main">
