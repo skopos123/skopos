@@ -15,7 +15,6 @@
     if (onBoard) return;
     onBoard = true;
     timers.forEach(clearTimeout);
-    try { sessionStorage.setItem('skopos-intro', '1'); } catch (_) {}
     if (instant || reduced) {
       stage.classList.add('no-anim');
       room.style.display = 'none';
@@ -32,9 +31,9 @@
     setTimeout(() => { room.style.display = 'none'; }, 2600);
   }
 
-  let seen = false;
-  try { seen = sessionStorage.getItem('skopos-intro') === '1'; } catch (_) {}
-  if (stage.dataset.skip || location.hash === '#board' || seen) {
+  // The study always opens first and stays until the visitor clicks "Choose your case file".
+  // (Links that ask for the board directly, like the Globe in the sidebar, use /?board.)
+  if (stage.dataset.skip || location.hash === '#board') {
     showBoard(true);
   } else if (reduced) {
     room.classList.add('is-lit');
@@ -46,14 +45,11 @@
     later(() => room.classList.add('is-lit'), 850);
     later(() => room.classList.remove('is-lit'), 920);
     later(() => room.classList.add('is-lit'), 1000);
-    later(() => hint.classList.add('is-shown'), 2400);
-    later(() => showBoard(false), 7200);
+    later(() => hint.classList.add('is-shown'), 1600);
   }
 
-  hint.addEventListener('click', e => { e.stopPropagation(); showBoard(false); });
-  room.addEventListener('click', () => showBoard(false));
-  addEventListener('keydown', e => { if (!onBoard && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) { e.preventDefault(); showBoard(false); } });
-  addEventListener('wheel', () => showBoard(false), { passive: true, once: true });
+  // Only the button moves on to the case files.
+  hint.addEventListener('click', e => { e.stopPropagation(); showBoard(false); if (typeof stopClock === 'function') stopClock(); });
 
   // Sound: on by default, but browsers only allow it after the first tap or key press.
   const snd = { fire: document.getElementById('snd-fire'), clock: document.getElementById('snd-clock'), phone: document.getElementById('snd-phone') };
@@ -67,21 +63,29 @@
   const startRing = () => { stopRing(); if (!soundOn || !onBoard) return; play(snd.phone, .11); ringT = setInterval(() => play(snd.phone, .11), 25000); };
   // the grandfather clock chimes when you arrive in the study, then every 45 seconds while you stay
   const startClock = () => { clearInterval(clockT); if (onBoard) return; play(snd.clock, .55); clockT = setInterval(() => { if (!onBoard) play(snd.clock, .55); else clearInterval(clockT); }, 45000); };
+  const stopClock = () => {
+    clearInterval(clockT); clockT = null;
+    const a = snd.clock; if (!a || a.paused) return;
+    const v0 = a.volume, t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 500); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(step); else { a.pause(); a.volume = v0; } };
+    requestAnimationFrame(step);
+  };
   const paint = () => { soundBtn.setAttribute('aria-pressed', soundOn); soundBtn.classList.toggle('is-waiting', soundOn && !unlocked); soundBtn.querySelector('.sound-label').textContent = !soundOn ? 'Sound off' : unlocked ? 'Sound on' : 'Tap for sound'; };
-  const unlock = () => { if (unlocked) return; unlocked = true; paint(); if (!soundOn) return; if (!onBoard) { startClock(); startFire(); } else { play(snd.clock, .45); startRing(); } };
+  // ambient = false when the first tap is the "Choose your case file" button: no clock as you leave the study
+  const unlock = (ambient = true) => { if (unlocked) return; unlocked = true; paint(); if (!soundOn) return; if (!onBoard && ambient) { startClock(); startFire(); } else if (onBoard) startRing(); };
   paint();
-  addEventListener('pointerdown', e => { if (!e.target.closest('#sound')) unlock(); }, true);
-  addEventListener('keydown', unlock, true);
+  addEventListener('pointerdown', e => { if (!e.target.closest('#sound')) unlock(!e.target.closest('#enter')); }, true);
+  addEventListener('keydown', e => unlock(!(e.target.closest && e.target.closest('#enter'))), true);
   soundBtn.addEventListener('click', e => {
     e.stopPropagation();
     if (!unlocked) { unlocked = true; soundOn = true; } else soundOn = !soundOn;
     try { localStorage.setItem('skopos-sound', soundOn ? 'on' : 'off'); } catch (_) {}
     paint();
-    if (soundOn) { startFire(); startRing(); startClock(); } else { stopFire(); stopRing(); clearInterval(clockT); try { snd.clock.pause(); } catch (_) {} }
+    if (soundOn) { startFire(); startRing(); startClock(); } else { stopFire(); stopRing(); stopClock(); }
   });
-  document.getElementById('clock').addEventListener('click', e => { e.stopPropagation(); play(snd.clock, .8); });
+  document.getElementById('clock').addEventListener('click', e => { e.stopPropagation(); if (!onBoard) play(snd.clock, .8); });
   document.getElementById('phone').addEventListener('click', () => { if (soundOn && unlocked) { play(snd.phone, .19); setTimeout(() => { location.href = '/chat/lounge'; }, 1400); } else location.href = '/chat/lounge'; });
-  new MutationObserver(() => { if (board.classList.contains('is-on')) { stopFire(); startRing(); } }).observe(board, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => { if (board.classList.contains('is-on')) { stopFire(); stopClock(); startRing(); } }).observe(board, { attributes: true, attributeFilter: ['class'] });
 
   // Fade the page out before following a case-file link.
   document.querySelectorAll('.js-go').forEach(a => a.addEventListener('click', e => {
