@@ -1,3 +1,53 @@
+
+// ---- Pasting from Google Docs, Word or web pages: keep the structure, drop their fonts and colours ----
+const escHtml = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function plainToHtml(text) {
+  return String(text || '').replace(/\r/g, '').split(/\n{2,}/).map(b => b.trim()).filter(Boolean)
+    .map(b => '<p>' + escHtml(b).replace(/\n/g, '<br>') + '</p>').join('');
+}
+function cleanPaste(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const BLOCK = { P: 'p', DIV: 'p', H1: 'h2', H2: 'h2', H3: 'h3', H4: 'h3', H5: 'h3', H6: 'h3', BLOCKQUOTE: 'blockquote', UL: 'ul', OL: 'ol', LI: 'li', TR: 'p' };
+  const SKIP = new Set(['STYLE', 'SCRIPT', 'META', 'LINK', 'TITLE', 'IMG', 'SVG', 'OBJECT', 'IFRAME', 'XML']);
+  const walk = node => {
+    let out = '';
+    node.childNodes.forEach(n => {
+      if (n.nodeType === 3) { out += escHtml(n.nodeValue.replace(/\u00a0/g, ' ')); return; }
+      if (n.nodeType !== 1 || SKIP.has(n.tagName) || n.tagName.includes(':')) return;
+      const tag = n.tagName, st = (n.getAttribute('style') || '').toLowerCase().replace(/\s+/g, '');
+      let inner = walk(n);
+      if (tag === 'BR') { out += '<br>'; return; }
+      if (tag === 'HR') { out += '<hr>'; return; }
+      if (tag === 'TD' || tag === 'TH') { out += inner + ' '; return; }
+      if (tag === 'A') { const h = n.getAttribute('href') || ''; out += /^(https?:|mailto:)/i.test(h) ? `<a href="${escHtml(h).replace(/"/g, '&quot;')}">${inner}</a>` : inner; return; }
+      // bold / italic / underline, whether written as tags or as styles
+      const w = (st.match(/font-weight:(\w+)/) || [])[1];
+      const bold = w ? (w === 'bold' || w === 'bolder' || Number(w) >= 600) : (tag === 'B' || tag === 'STRONG');
+      const ital = /font-style:italic/.test(st) || tag === 'I' || tag === 'EM';
+      const under = (/text-decoration[^;]*underline/.test(st) || tag === 'U') && !n.closest('a');
+      if (BLOCK[tag]) {
+        const b = BLOCK[tag];
+        if (b === 'p' || b === 'h2' || b === 'h3') {
+          if (!inner.replace(/<br>|\s/g, '')) return;            // empty paragraph
+          if (/<(p|h2|h3|ul|ol|blockquote)>/.test(inner)) { out += inner; return; }   // a wrapper around blocks
+          if (b === 'p' && bold && !/<strong>/.test(inner)) inner = `<strong>${inner}</strong>`;
+        }
+        out += `<${b}>${inner}</${b}>`; return;
+      }
+      if (under) inner = `<u>${inner}</u>`;
+      if (ital) inner = `<em>${inner}</em>`;
+      if (bold) inner = `<strong>${inner}</strong>`;
+      out += inner;
+    });
+    return out;
+  };
+  let res = walk(doc.body).trim()
+    .replace(/(^|<\/(?:p|h2|h3|ul|ol|li|blockquote)>)(?:\s*<br>)+/g, '$1')      // stray line breaks between paragraphs
+    .replace(/<li><p>((?:(?!<\/?p>)[\s\S])*)<\/p><\/li>/g, '<li>$1</li>');      // list items wrapped in a paragraph
+  // loose text with no paragraph around it
+  if (res && !/^<(p|h2|h3|ul|ol|blockquote|hr)/.test(res)) res = res.split(/(?:<br>\s*){2,}/).map(x => x.trim()).filter(Boolean).map(x => `<p>${x}</p>`).join('');
+  return res;
+}
 // Small progressive enhancements used across the site.
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
@@ -107,8 +157,13 @@
   $('#inline-image').addEventListener('change', e => { const f = e.target.files[0]; if (f) uploadImage(f); e.target.value = ''; });
   ed.addEventListener('drop', e => { const f = [...(e.dataTransfer?.files || [])].find(f => f.type.startsWith('image/')); if (f) { e.preventDefault(); uploadImage(f); } });
   ed.addEventListener('paste', e => {
-    const img = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/'));
-    if (img) { e.preventDefault(); uploadImage(img); }
+    const cd = e.clipboardData; if (!cd) return;
+    const html = cd.getData('text/html'), text = cd.getData('text/plain');
+    const img = [...(cd.files || [])].find(f => f.type.startsWith('image/'));
+    if (img && !html && !text) { e.preventDefault(); uploadImage(img); return; }
+    e.preventDefault();
+    const clean = html ? cleanPaste(html) : plainToHtml(text);
+    if (clean) exec('insertHTML', clean);
   });
 
   // Cover image preview

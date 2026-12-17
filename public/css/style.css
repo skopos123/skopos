@@ -634,3 +634,4 @@ details > summary::-webkit-details-marker { display: none; }
 }
 .desk-dl svg { width: 30px; height: 30px; display: block; margin: 3px 0 2px; }
 .profile-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.ed-body [style], .ed-body font { color: inherit !important; font-family: inherit !important; font-size: inherit !important; background: none !important; line-height: inherit !important; }

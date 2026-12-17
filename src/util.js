@@ -1,5 +1,16 @@
 const sanitizeHtml = require('sanitize-html');
 
+// Turn style-based bold/italic (as pasted from Google Docs or Word) into real tags; drop fake bold wrappers.
+function fromStyle(tag) {
+  return (_, attribs) => {
+    const st = String(attribs.style || '').toLowerCase().replace(/\s+/g, '');
+    const w = (st.match(/font-weight:(\w+)/) || [])[1];
+    if (w) return { tagName: (w === 'bold' || w === 'bolder' || Number(w) >= 600) ? 'strong' : 'span', attribs: {} };
+    if (/font-style:italic/.test(st)) return { tagName: 'em', attribs: {} };
+    return { tagName: tag === 'span' ? 'span' : tag, attribs: {} };
+  };
+}
+
 // Article bodies come from the rich-text editor; only allow a safe subset.
 function cleanArticleHtml(dirty) {
   return sanitizeHtml(String(dirty || ''), {
@@ -13,7 +24,9 @@ function cleanArticleHtml(dirty) {
       a: (tag, attribs) => ({ tagName: 'a', attribs: { ...attribs, rel: 'noopener nofollow ugc', target: '_blank' } }),
       div: 'p',
       h1: 'h2',
-      h4: 'h3',
+      h4: 'h3', h5: 'h3', h6: 'h3',
+      // Google Docs and Word mark bold and italic with styles, and wrap whole pastes in <b style="font-weight:normal">.
+      b: fromStyle('b'), strong: fromStyle('strong'), span: fromStyle('span'), font: fromStyle('span'),
     },
     // Uploaded images live under /uploads/ (relative), which sanitize-html treats as safe.
     exclusiveFilter: frame => frame.tag === 'img' && !/^(\/uploads\/|https:\/\/)/.test(frame.attribs.src || ''),
