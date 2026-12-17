@@ -635,3 +635,23 @@ details > summary::-webkit-details-marker { display: none; }
 .desk-dl svg { width: 30px; height: 30px; display: block; margin: 3px 0 2px; }
 .profile-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .ed-body [style], .ed-body font { color: inherit !important; font-family: inherit !important; font-size: inherit !important; background: none !important; line-height: inherit !important; }
+
+/* ===== phones: Create sits in the top bar beside your profile picture, the case files list scrolls cleanly ===== */
+@media (max-width: 760px) {
+  .create { position: fixed; top: 20px; right: 72px; bottom: auto; z-index: 66; margin: 0; }
+  .create summary { font-size: .85rem; padding: .5em 1.1em .4em; gap: .4em; box-shadow: 0 6px 16px rgba(0,0,0,.45); }
+  .create summary svg { width: 13px; height: 13px; }
+  .create .menu { top: 44px; bottom: auto; right: 0; }
+  .desk-row > :nth-child(3), .desk-row > :nth-child(4), .desk-row > :nth-child(5) { display: none; }
+  .desk-row--art > :nth-child(3), .desk-row--art > :nth-child(5) { display: none; }
+  .desk-row--art > :nth-child(4) { display: block; }
+  .desk-row { grid-template-columns: 1fr; gap: 6px; }
+  .desk-row--art { grid-template-columns: 1fr auto; }
+  .desk-row--art > :first-child { grid-column: 1 / -1; }
+}
+@media (max-aspect-ratio: 5/4) {
+  .board-list { justify-content: flex-start; padding-top: 96px; padding-bottom: 80px;
+    -webkit-mask-image: linear-gradient(transparent 40px, #000 100px); mask-image: linear-gradient(transparent 40px, #000 100px); }
+  .board-list > :first-child { margin-top: auto; }
+  .board-list > :last-child { margin-bottom: auto; }
+}

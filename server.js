@@ -22,6 +22,8 @@ const io = new Server(server);
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.set('trust proxy', 1);
+// Full site address for link previews (WhatsApp, iMessage, Facebook, X).
+app.use((req, res, next) => { res.locals.siteUrl = `${req.protocol}://${req.get('host')}`; res.locals.pagePath = req.originalUrl.split('#')[0]; next(); });
 app.locals.instagramUrl = process.env.INSTAGRAM_URL || 'https://www.instagram.com/';
 
 app.use(helmet({

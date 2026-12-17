@@ -4,10 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><%= title || 'Skopos' %></title>
-<meta name="description" content="Skopos — essays and discussion on economics, politics, history and philosophy.">
+<%
+  const _site = (typeof siteUrl !== 'undefined' && siteUrl) || '';
+  const _art = (typeof a !== 'undefined' && a && a.title && a.slug !== undefined) ? a : null;
+  const _ogTitle = _art ? _art.title : 'Skopos';
+  const _ogDesc = _art ? (_art.subtitle || _art.excerpt || 'An essay on Skopos.') : 'Essays and discussion on economics, politics, history and philosophy.';
+  const _ogImg = _site + ((_art && _art.cover) ? _art.cover : '/img/share.jpg');
+%><meta name="description" content="<%= _ogDesc %>">
+<meta name="theme-color" content="#1c1b1a">
+<meta property="og:site_name" content="Skopos">
+<meta property="og:type" content="<%= _art ? 'article' : 'website' %>">
+<meta property="og:title" content="<%= _ogTitle %>">
+<meta property="og:description" content="<%= _ogDesc %>">
+<meta property="og:url" content="<%= _site + ((typeof pagePath !== 'undefined' && pagePath) || '/') %>">
+<meta property="og:image" content="<%= _ogImg %>">
+<% if (!(_art && _art.cover)) { %><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><% } %>
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="/img/favicon.png">
 <link rel="icon" href="/img/favicon.png" type="image/png">
 <link rel="stylesheet" href="/css/fonts.css?v=1">
-<link rel="stylesheet" href="/css/style.css?v=8">
+<link rel="stylesheet" href="/css/style.css?v=9">
 <script src="/js/app.js?v=4" defer></script>
 </head>
 <body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
