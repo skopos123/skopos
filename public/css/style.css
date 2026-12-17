@@ -230,14 +230,14 @@ details > summary::-webkit-details-marker { display: none; }
    Article
    ========================================================================== */
 .story { max-width: 680px; }
-.story-title { font-family: var(--display); font-weight: 800; font-size: clamp(2.1rem, 4vw, 3.1rem); line-height: 1.08; margin: 12px 0 12px; letter-spacing: -.005em; }
+.story-title { font-family: var(--display); font-weight: 800; font-size: clamp(1.575rem, 3vw, 2.325rem); line-height: 1.08; margin: 12px 0 12px; letter-spacing: -.005em; }
 .story-sub { font-family: var(--read); font-size: 1.3rem; color: var(--ink-2); margin: 0 0 22px; line-height: 1.45; }
 .story-byline { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); margin-bottom: 30px; }
 .story-byline .post-author { font-size: 1rem; }
 .story-byline .post-author > span:last-child { display: flex; flex-direction: column; }
 .owner-actions { display: flex; gap: 8px; }
 .story-cover { margin: 0 0 34px; border-radius: 22px; overflow: hidden; border: 3px solid #e9e9e9; }
-.prose { font-family: var(--read); font-size: 1.16rem; line-height: 1.78; color: #e3dfd8; overflow-wrap: break-word; }
+.prose { font-family: var(--read); font-size: 1.044rem; line-height: 1.78; color: #e3dfd8; overflow-wrap: break-word; }
 .prose p { margin: 0 0 1.3em; }
 .prose h2 { font-family: var(--display); font-weight: 700; font-size: 1.75rem; line-height: 1.25; margin: 1.6em 0 .6em; color: #f3efe9; }
 .prose h3 { font-family: var(--display); font-weight: 700; font-size: 1.35rem; margin: 1.4em 0 .5em; color: #f3efe9; }
@@ -298,7 +298,7 @@ details > summary::-webkit-details-marker { display: none; }
 .cover-pick input { display: none; }
 .cover-pick:hover { color: #fff; }
 .ed-title, .ed-sub { width: 100%; background: none; border: 0; outline: 0; resize: none; overflow: hidden; padding: 0; }
-.ed-title { font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; }
+.ed-title { font-family: var(--display); font-weight: 800; font-size: clamp(1.575rem, 3vw, 2.325rem); line-height: 1.1; }
 .ed-sub { font-family: var(--read); font-size: 1.3rem; color: var(--ink-2); margin: 10px 0 20px; }
 .ed-title::placeholder, .ed-sub::placeholder { color: #5d5955; }
 .toolbar { position: sticky; top: 76px; z-index: 15; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 6px; border: 1px solid var(--line-soft); border-radius: 14px; background: #262626; margin-bottom: 22px; }
