@@ -49,49 +49,82 @@
   }
 
   // Only the button moves on to the case files.
-  hint.addEventListener('click', e => { e.stopPropagation(); showBoard(false); if (typeof stopClock === 'function') stopClock(); });
+  hint.addEventListener('click', e => { e.stopPropagation(); stopAmbient(); showBoard(false); });
 
-  // Sound: on by default, but browsers only allow it after the first tap or key press.
-  const snd = { fire: document.getElementById('snd-fire'), clock: document.getElementById('snd-clock'), phone: document.getElementById('snd-phone') };
+  // ---- Sound ----
+  // In the study the fire and the grandfather clock play as seamless loops (Web Audio, sample-accurate)
+  // until the visitor clicks a button or link. On the case files the phone rings until a click.
+  // Browsers only allow sound after the first tap or key press.
+  const snd = { phone: document.getElementById('snd-phone') };
   const soundBtn = document.getElementById('sound');
   let soundOn = true; try { soundOn = localStorage.getItem('skopos-sound') !== 'off'; } catch (_) {}
-  let unlocked = false, ringT = null, clockT = null;
-  const play = (a, vol) => { if (!soundOn || !unlocked || !a) return; try { a.volume = vol; a.currentTime = 0; const p = a.play(); if (p) p.catch(() => {}); } catch (_) {} };
-  const stopFire = () => { try { snd.fire.pause(); } catch (_) {} };
-  const startFire = () => { if (soundOn && unlocked && !onBoard) { snd.fire.volume = .35; const p = snd.fire.play(); if (p) p.catch(() => {}); } };
-  // The phone keeps ringing on the case files page until someone clicks the phone or any other link or button there.
+  let unlocked = false, ambientStopped = false;
+  const LOOPS = { fire: { url: '/audio/fire-loop.wav', vol: .35 }, clock: { url: '/audio/clock-loop.wav', vol: .5 } };
+  const AC = window.AudioContext || window.webkitAudioContext;
+  let ctx = null; const bufs = {}, playing = {};
+  const ensureCtx = () => { if (!AC) return null; if (!ctx) { try { ctx = new AC(); } catch (_) { return null; } } if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return ctx; };
+  const getBuf = name => bufs[name] || (bufs[name] = fetch(LOOPS[name].url).then(r => r.arrayBuffer())
+    .then(ab => new Promise((ok, no) => ctx.decodeAudioData(ab, ok, no))).catch(e => { delete bufs[name]; throw e; }));
+  const ambientWanted = () => soundOn && unlocked && !onBoard && !ambientStopped;
+  // fallback for very old browsers: a plain looping <audio>
+  const fallback = name => { const el = new Audio(LOOPS[name].url); el.loop = true; el.volume = LOOPS[name].vol; const p = el.play(); if (p) p.catch(() => {}); return { el }; };
+  async function startLoop(name) {
+    if (playing[name] || !ambientWanted()) return;
+    if (!ensureCtx()) { playing[name] = fallback(name); return; }
+    playing[name] = 'loading';
+    try {
+      const buf = await getBuf(name);
+      if (playing[name] !== 'loading' || !ambientWanted()) { if (playing[name] === 'loading') delete playing[name]; return; }
+      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const g = ctx.createGain(); const t = ctx.currentTime;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(LOOPS[name].vol, t + .8);
+      src.connect(g); g.connect(ctx.destination); src.start(t);
+      playing[name] = { src, g };
+    } catch (_) { delete playing[name]; }
+  }
+  function stopLoop(name, fade = .5) {
+    const p = playing[name]; delete playing[name];
+    if (!p || p === 'loading') return;
+    if (p.el) { try { p.el.pause(); } catch (_) {} return; }
+    try { const t = ctx.currentTime; p.g.gain.cancelScheduledValues(t); p.g.gain.setValueAtTime(p.g.gain.value, t); p.g.gain.linearRampToValueAtTime(0, t + fade); p.src.stop(t + fade + .05); } catch (_) {}
+  }
+  const startAmbient = () => { startLoop('fire'); startLoop('clock'); };
+  const stopAmbient = () => { ambientStopped = true; stopLoop('fire'); stopLoop('clock'); };
+
   let ringSilenced = false;
-  const stopRing = () => { clearInterval(ringT); ringT = null; try { snd.phone.pause(); snd.phone.currentTime = 0; } catch (_) {} };
+  const stopRing = () => { try { snd.phone.pause(); snd.phone.currentTime = 0; } catch (_) {} };
   const startRing = () => {
     if (!soundOn || !unlocked || !onBoard || ringSilenced || !snd.phone) return;
     try { snd.phone.loop = true; snd.phone.volume = .1; if (snd.phone.paused) { const p = snd.phone.play(); if (p) p.catch(() => {}); } } catch (_) {}
   };
-  // the grandfather clock chimes when you arrive in the study, then every 45 seconds while you stay
-  const startClock = () => { clearInterval(clockT); if (onBoard) return; play(snd.clock, .55); clockT = setInterval(() => { if (!onBoard) play(snd.clock, .55); else clearInterval(clockT); }, 45000); };
-  const stopClock = () => {
-    clearInterval(clockT); clockT = null;
-    const a = snd.clock; if (!a || a.paused) return;
-    const v0 = a.volume, t0 = performance.now();
-    const step = t => { const k = Math.min(1, (t - t0) / 500); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(step); else { a.pause(); a.volume = v0; } };
-    requestAnimationFrame(step);
-  };
   const paint = () => { soundBtn.setAttribute('aria-pressed', soundOn); soundBtn.classList.toggle('is-waiting', soundOn && !unlocked); soundBtn.querySelector('.sound-label').textContent = !soundOn ? 'Sound off' : unlocked ? 'Sound on' : 'Tap for sound'; };
-  // ambient = false when the first tap is the "Choose your case file" button: no clock as you leave the study
-  const unlock = (ambient = true) => { if (unlocked) return; unlocked = true; paint(); if (!soundOn) return; if (!onBoard && ambient) { startClock(); startFire(); } else if (onBoard) startRing(); };
+  // The first tap starts the sound, unless that tap is on a button or link that leaves the study.
+  const leaving = el => el && el.closest && el.closest('a, button') && !el.closest('#sound, #clock');
+  const unlock = target => {
+    if (unlocked) return; unlocked = true; ensureCtx(); paint();
+    if (!soundOn) return;
+    if (onBoard) startRing(); else if (!leaving(target)) startAmbient();
+  };
   paint();
-  addEventListener('pointerdown', e => { if (!e.target.closest('#sound')) unlock(!e.target.closest('#enter')); }, true);
-  addEventListener('keydown', e => unlock(!(e.target.closest && e.target.closest('#enter'))), true);
-  addEventListener('pointerdown', e => { if (onBoard && e.target.closest('a, button') && !e.target.closest('#sound')) { ringSilenced = true; stopRing(); } }, true);
+  addEventListener('pointerdown', e => {
+    if (e.target.closest('#sound')) return;
+    if (!onBoard && leaving(e.target)) stopAmbient();          // any other button or link ends the study sounds
+    unlock(e.target);
+    if (onBoard && e.target.closest('a, button')) { ringSilenced = true; stopRing(); }
+  }, true);
+  addEventListener('keydown', e => { if (e.key === 'Enter' && !onBoard && leaving(e.target)) stopAmbient(); unlock(e.target); }, true);
   soundBtn.addEventListener('click', e => {
     e.stopPropagation();
-    if (!unlocked) { unlocked = true; soundOn = true; } else soundOn = !soundOn;
+    if (!unlocked) { unlocked = true; soundOn = true; ensureCtx(); } else soundOn = !soundOn;
     try { localStorage.setItem('skopos-sound', soundOn ? 'on' : 'off'); } catch (_) {}
     paint();
-    if (soundOn) { startFire(); startRing(); startClock(); } else { stopFire(); stopRing(); stopClock(); }
+    if (soundOn) { ensureCtx(); startAmbient(); startRing(); } else { stopLoop('fire', .3); stopLoop('clock', .3); stopRing(); }
   });
-  document.getElementById('clock').addEventListener('click', e => { e.stopPropagation(); if (!onBoard) play(snd.clock, .8); });
+  document.getElementById('clock').addEventListener('click', e => e.stopPropagation());
   document.getElementById('phone').addEventListener('click', () => { ringSilenced = true; stopRing(); location.href = '/chat/lounge'; });
-  new MutationObserver(() => { if (board.classList.contains('is-on')) { stopFire(); stopClock(); startRing(); } }).observe(board, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => { if (board.classList.contains('is-on')) { stopAmbient(); startRing(); } }).observe(board, { attributes: true, attributeFilter: ['class'] });
+  // Back from another page: pick the study sounds up again.
+  addEventListener('pageshow', e => { if (e.persisted && !onBoard) { ambientStopped = false; if (unlocked) { ensureCtx(); startAmbient(); } } });
 
   // Fade the page out before following a case-file link.
   document.querySelectorAll('.js-go').forEach(a => a.addEventListener('click', e => {
